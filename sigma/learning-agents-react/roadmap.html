@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习 Agent 与 ReAct - 路线图</title>
+  <style>
+    :root {
+      --bg: #08080c;
+      --surface: rgba(255,255,255,0.03);
+      --surface-hover: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.06);
+      --text: #ededef;
+      --text-secondary: rgba(255,255,255,0.55);
+      --text-tertiary: rgba(255,255,255,0.3);
+      --accent-1: #06b6d4;
+      --accent-2: #34d399;
+      --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      --font-sans: -apple-system, 'Inter', system-ui, sans-serif;
+      --radius: 12px;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* Mesh gradient background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(52, 211, 153, 0.06) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    
+    .title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+    
+    .meta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+    
+    .progress-ring {
+      width: 80px;
+      height: 80px;
+      margin: 24px auto;
+    }
+    
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 4;
+    }
+    
+    .progress-ring .bg {
+      stroke: var(--border);
+    }
+    
+    .progress-ring .progress {
+      stroke: url(#gradient);
+      stroke-linecap: round;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      transition: stroke-dashoffset 0.8s ease;
+      transform: rotate(-90deg);
+      transform-origin: center;
+    }
+    
+    .progress-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      fill: var(--text);
+      font-family: var(--font-mono);
+    }
+    
+    .timeline {
+      position: relative;
+      --mastered-pct: 0%;
+    }
+    
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(
+        to bottom,
+        var(--green) var(--mastered-pct),
+        var(--border) var(--mastered-pct)
+      );
+      transition: background 0.5s ease;
+    }
+    
+    .node {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    .node-marker {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--border);
+      margin: 12px 0 0 17px;
+      z-index: 1;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+    
+    .node.mastered .node-marker {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    
+    .node.active .node-marker {
+      background: var(--accent-1);
+      border-color: var(--accent-1);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(6, 182, 212, 0); }
+    }
+    
+    .node-content {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .node.mastered .node-content {
+      border-color: rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.05);
+    }
+    
+    .node.active .node-content {
+      border-color: rgba(6, 182, 212, 0.5);
+      background: rgba(6, 182, 212, 0.08);
+    }
+    
+    .node-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .node-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    .node.mastered .node-title {
+      color: var(--green);
+    }
+    
+    .node.active .node-title {
+      color: var(--accent-1);
+    }
+    
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    
+    .badge.completed {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+    }
+    
+    .badge.in-progress {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-1);
+    }
+    
+    .badge.pending {
+      background: var(--surface);
+      color: var(--text-tertiary);
+    }
+    
+    .node.not-started {
+      opacity: 0.5;
+    }
+    
+    .node-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    
+    .node-progress {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    .node-progress-bar {
+      height: 100%;
+      background: var(--accent-gradient);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+    
+    .node.mastered .node-progress-bar {
+      background: var(--green);
+    }
+    
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .overall-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .progress-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    
+    .progress-value {
+      color: var(--text);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-gradient);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    @media (max-width: 480px) {
+      .title { font-size: 1.8rem; }
+      .container { padding: 32px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <svg style="position:absolute;width:0;height:0">
+    <defs>
+      <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--accent-1)"/>
+        <stop offset="100%" stop-color="var(--accent-2)"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  
+  <div class="container">
+    <header>
+      <h1 class="title">学习 Agent 与 ReAct</h1>
+      <div class="meta">
+        <span class="chip">🎯 Beginner</span>
+        <span class="chip">6 Concepts</span>
+        <span class="chip">2026-03-19</span>
+      </div>
+      
+      <svg class="progress-ring" viewBox="0 0 80 80">
+        <circle class="bg" cx="40" cy="40" r="35"/>
+        <circle class="progress" cx="40" cy="40" r="35" style="stroke-dashoffset: 220;"/>
+        <text class="progress-text" x="40" y="44" text-anchor="middle">0%</text>
+      </svg>
+    </header>
+    
+    <div class="timeline" style="--mastered-pct: 0%;">
+      <div class="node active" data-id="1">
+        <div class="node-marker"></div>
+        <div class="node-content">
+          <div class="node-header">
+            <span class="node-title">1. 什么是 AI Agent</span>
+            <span class="badge in-progress">进行中</span>
+          </div>
+          <div class="node-desc">理解 Agent 的核心概念：能够感知环境并自主决策行动的 AI 系统</div>
+          <div class="node-progress">
+            <div class="node-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="node not-started" data-id="2">
+        <div class="node-marker"></div>
+        <div class="node-content">
+          <div class="node-header">
+            <span class="node-title">2. LLM 作为控制器</span>
+            <span class="badge pending">待开始</span>
+          </div>
+          <div class="node-desc">如何让大语言模型成为 Agent 的大脑，决定何时调用工具</div>
+          <div class="node-progress">
+            <div class="node-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="node not-started" data-id="3">
+        <div class="node-marker"></div>
+        <div class="node-content">
+          <div class="node-header">
+            <span class="node-title">3. Chain-of-Thought 推理</span>
+            <span class="badge pending">待开始</span>
+          </div>
+          <div class="node-desc">CoT：让模型先推理思考，再给出答案</div>
+          <div class="node-progress">
+            <div class="node-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="node not-started" data-id="4">
+        <div class="node-marker"></div>
+        <div class="node-content">
+          <div class="node-header">
+            <span class="node-title">4. ReAct 框架</span>
+            <span class="badge pending">待开始</span>
+          </div>
+          <div class="node-desc">Reason + Act：推理和行动交替进行的 Agent 范式</div>
+          <div class="node-progress">
+            <div class="node-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="node not-started" data-id="5">
+        <div class="node-marker"></div>
+        <div class="node-content">
+          <div class="node-header">
+            <span class="node-title">5. Tool Calling 机制</span>
+            <span class="badge pending">待开始</span>
+          </div>
+          <div class="node-desc">Function Calling：Agent 如何调用外部工具（搜索、计算器等）</div>
+          <div class="node-progress">
+            <div class="node-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="node not-started" data-id="6">
+        <div class="node-marker"></div>
+        <div class="node-content">
+          <div class="node-header">
+            <span class="node-title">6. 实践：构建简单 Agent</span>
+            <span class="badge pending">待开始</span>
+          </div>
+          <div class="node-desc">动手写一个能搜索天气、计算的 ReAct Agent</div>
+          <div class="node-progress">
+            <div class="node-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <footer>
+      <div class="overall-progress">
+        <span class="progress-label">整体进度</span>
+        <span class="progress-value">0/6 掌握</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-bar-fill" style="width: 0%;"></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

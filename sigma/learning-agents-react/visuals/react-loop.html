@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReAct 循环流程图</title>
+    <style>
+        :root {
+            --bg: #08080c;
+            --surface: rgba(255,255,255,0.05);
+            --border: rgba(255,255,255,0.1);
+            --text: #ededef;
+            --text-secondary: rgba(255,255,255,0.6);
+            --accent-1: #06b6d4;
+            --accent-2: #34d399;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --font-mono: 'SF Mono', 'Fira Code', monospace;
+            --font-sans: -apple-system, sans-serif;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .flow {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+        
+        .flow::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 60px;
+            bottom: 60px;
+            width: 2px;
+            background: var(--border);
+            transform: translateX(-50%);
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+        
+        .step:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .step-content {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .step-num {
+            background: var(--accent-gradient);
+            color: #000;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .step-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .step-arrow {
+            position: absolute;
+            left: 50%;
+            bottom: -15px;
+            transform: translateX(-50%);
+            color: var(--accent-1);
+            font-size: 1.5rem;
+            z-index: 1;
+        }
+        
+        .step:last-child .step-arrow {
+            display: none;
+        }
+        
+        .example-box {
+            background: rgba(6, 182, 212, 0.1);
+            border-left: 3px solid var(--accent-1);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+        
+        .loop-indicator {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px dashed var(--accent-2);
+            border-radius: 12px;
+        }
+        
+        .loop-indicator span {
+            color: var(--accent-2);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 ReAct 循环：思考 → 行动 → 观察</h1>
+        
+        <div class="flow">
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-header">
+                        <span class="step-num">1</span>
+                        <span class="step-title">Thought (思考)</span>
+                    </div>
+                    <div class="step-desc">
+                        LLM 分析问题，决定需要什么信息
+                    </div>
+                    <div class="example-box">
+                        🤔 "用户想知道诺贝尔奖得主的年龄，我需要先搜索他是谁，然后计算年龄"
+                    </div>
+                </div>
+                <div class="step-arrow">↓</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-header">
+                        <span class="step-num">2</span>
+                        <span class="step-title">Action (行动)</span>
+                    </div>
+                    <div class="step-desc">
+                        LLM 输出工具调用指令（JSON格式）
+                    </div>
+                    <div class="example-box">
+                        🛠️ {"tool": "search_web", "params": {"query": "2024诺贝尔奖物理学奖得主"}}
+                    </div>
+                </div>
+                <div class="step-arrow">↓</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-header">
+                        <span class="step-num">3</span>
+                        <span class="step-title">Observation (观察)</span>
+                    </div>
+                    <div class="step-desc">
+                        执行工具，结果返回给 LLM
+                    </div>
+                    <div class="example-box">
+                        👁️ "约翰·霍普菲尔德，生于1933年..."
+                    </div>
+                </div>
+                <div class="step-arrow">↓</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-header">
+                        <span class="step-num">4</span>
+                        <span class="step-title">新一轮 Thought</span>
+                    </div>
+                    <div class="step-desc">
+                        LLM 基于新信息再次思考
+                    </div>
+                    <div class="example-box">
+                        🤔 "得到了生日1933年，现在需要计算2024-1933=91岁"
+                    </div>
+                </div>
+                <div class="step-arrow">↓</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-header">
+                        <span class="step-num">5</span>
+                        <span class="step-title">新一轮 Action</span>
+                    </div>
+                    <div class="step-desc">
+                        调用计算工具
+                    </div>
+                    <div class="example-box">
+                        🛠️ {"tool": "calculate", "params": {"expression": "2024-1933"}}
+                    </div>
+                </div>
+                <div class="step-arrow">↓</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-header">
+                        <span class="step-num">6</span>
+                        <span class="step-title">最终答案</span>
+                    </div>
+                    <div class="step-desc">
+                        LLM 整合所有信息，给出回答
+                    </div>
+                    <div class="example-box">
+                        ✅ "2024年诺贝尔奖物理学奖得主是约翰·霍普菲尔德，他今年91岁。"
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loop-indicator">
+            <span>🔁 循环直到 LLM 认为任务完成</span><br>
+            <span style="color: var(--text-secondary); font-weight: normal;">
+                关键在于：每次 Observation 都会加到上下文中，LLM 能看到完整历史
+            </span>
+        </div>
+    </div>
+</body>
+</html>

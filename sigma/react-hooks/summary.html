@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Hooks 进阶 - 学习总结</title>
+  <style>
+    :root {
+      --bg: #08080c;
+      --surface: rgba(255,255,255,0.03);
+      --surface-hover: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.06);
+      --text: #ededef;
+      --text-secondary: rgba(255,255,255,0.55);
+      --text-tertiary: rgba(255,255,255,0.3);
+      --accent-1: #06b6d4;
+      --accent-2: #34d399;
+      --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      --font-sans: -apple-system, 'Inter', system-ui, sans-serif;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(6,182,212,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(52,211,153,0.08) 0%, transparent 50%);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 14px;
+      padding: 8px 16px;
+      background: rgba(52,211,153,0.15);
+      color: var(--green);
+      border-radius: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent-1);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .concept-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .concept-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .concept-name {
+      font-size: 14px;
+    }
+
+    .concept-score {
+      font-size: 14px;
+      color: var(--green);
+    }
+
+    .insights {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .insights ul {
+      list-style: none;
+    }
+
+    .insights li {
+      font-size: 14px;
+      color: var(--text-secondary);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insights li:last-child {
+      border-bottom: none;
+    }
+
+    .next-steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .next-steps p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>React Hooks 进阶</h1>
+      <span class="badge">学习完成</span>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value">8</div>
+        <div class="stat-label">掌握概念数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">~15</div>
+        <div class="stat-label">问题数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">90%</div>
+        <div class="stat-label">平均掌握度</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">误解概念</div>
+      </div>
+    </div>
+
+    <h2>概念掌握情况</h2>
+    <div class="concept-list">
+      <div class="concept-item">
+        <span class="concept-name">1. Hooks 核心概念</span>
+        <span class="concept-score">90%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">2. useState 深入</span>
+        <span class="concept-score">95%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">3. useEffect 深入</span>
+        <span class="concept-score">90%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">4. useRef 引用</span>
+        <span class="concept-score">90%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">5. useCallback/useMemo</span>
+        <span class="concept-score">85%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">6. useContext 跨组件通信</span>
+        <span class="concept-score">85%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">7. 自定义 Hook</span>
+        <span class="concept-score">90%</span>
+      </div>
+      <div class="concept-item">
+        <span class="concept-name">8. Hooks 原理与规则</span>
+        <span class="concept-score">85%</span>
+      </div>
+    </div>
+
+    <h2>关键收获</h2>
+    <div class="insights">
+      <ul>
+        <li>✅ 理解 hooks 通过 fiber 节点存储，必须按顺序调用</li>
+        <li>✅ 掌握 useState 惰性初始化和函数式更新</li>
+        <li>✅ 理解 useEffect 清理函数执行时机（每次执行前+卸载时）</li>
+        <li>✅ 掌握 useRef 跨渲染持久但不变触发渲染的特性</li>
+        <li>✅ 知道 useCallback/useMemo 的正确使用场景</li>
+        <li>✅ 理解 context 的渲染问题及优化方法</li>
+        <li>✅ 掌握自定义 hook 的抽取方法</li>
+        <li>✅ 理解闭包陷阱及解决方案</li>
+      </ul>
+    </div>
+
+    <h2>后续建议</h2>
+    <div class="next-steps">
+      <p>你可以继续探索：React Concurrency、useDeferredValue/useTransition、useSyncExternalStore 等进阶内容。加油！</p>
+    </div>
+  </div>
+</body>
+</html>
